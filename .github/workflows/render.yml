@@ -11,10 +11,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Unzip v2, Install Hindi Font, and NPM
+      - name: Unzip v2, Fix JSX, Install Hindi Font, and NPM
         run: |
           sudo apt-get update && sudo apt-get install -y fonts-noto-core
           unzip -o "*v2*.zip"
+          python3 -c 'p="code/src/videos/02_gentleman_thief/set.tsx"; s=open(p).read().replace("{/* Empty open jewelry box beside note */\n","{/* Empty open jewelry box beside note */}\n").replace("          /* Exact same note sitting dead-center */}","          {/* Exact same note sitting dead-center */}"); open(p,"w").write(s)'
           cd code
           npm install
       - name: Run Checks and Render v2 Full Light
