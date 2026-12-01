@@ -1,0 +1,33 @@
+name: Render Short v1
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Unzip and Install
+        run: |
+          unzip -o "*.zip"
+          cd code
+          npm install
+      - name: Run Checks and Render Full Light
+        working-directory: code
+        env:
+          VIDEO: 02_gentleman_thief
+          REMOTION_LOOK: full
+        run: |
+          mkdir -p out
+          npx tsx --tsconfig src/videos/02_gentleman_thief/tsconfig.json src/engine/check/gates.ts > out/gates_log.txt 2>&1 || true
+          cat out/gates_log.txt
+          npx remotion still src/index.ts Preview out/still_full.png --frame=45
+          npx remotion render src/index.ts Preview out/v1_full.mp4 --codec h264 --concurrency=2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gentleman-thief-v1-full
+          path: code/out/
