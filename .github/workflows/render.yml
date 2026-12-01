@@ -1,4 +1,4 @@
-name: Render Short v1
+name: Render Short v2
 on:
   push:
   workflow_dispatch:
@@ -11,13 +11,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Unzip, Fix Cast, and Install
+      - name: Unzip v2, Install Hindi Font, and NPM
         run: |
-          unzip -o "*.zip"
-          sed -i "s/'paperboy'/'kid'/g; s/'oldman'/'magee'/g" code/src/videos/02_gentleman_thief/stage.ts code/src/videos/02_gentleman_thief/takes.ts
+          sudo apt-get update && sudo apt-get install -y fonts-noto-core
+          unzip -o "*v2*.zip"
           cd code
           npm install
-      - name: Run Checks and Render Full Light
+      - name: Run Checks and Render v2 Full Light
         working-directory: code
         env:
           VIDEO: 02_gentleman_thief
@@ -26,10 +26,9 @@ jobs:
           mkdir -p out
           npx tsx --tsconfig src/videos/02_gentleman_thief/tsconfig.json src/engine/check/gates.ts > out/gates_log.txt 2>&1 || true
           cat out/gates_log.txt
-          npx remotion still src/index.ts Preview out/still_full.png --frame=45
-          npx remotion render src/index.ts Preview out/v1_full.mp4 --codec h264 --concurrency=2
+          npx remotion render src/index.ts Preview out/v2_full.mp4 --codec h264 --concurrency=2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gentleman-thief-v1-full
+          name: gentleman-thief-v2-full
           path: code/out/
