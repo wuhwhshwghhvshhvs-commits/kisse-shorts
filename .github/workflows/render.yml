@@ -11,9 +11,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Unzip and Install
+      - name: Unzip, Fix Cast, and Install
         run: |
           unzip -o "*.zip"
+          sed -i "s/'paperboy'/'kid'/g; s/'oldman'/'magee'/g" code/src/videos/02_gentleman_thief/stage.ts code/src/videos/02_gentleman_thief/takes.ts
           cd code
           npm install
       - name: Run Checks and Render Full Light
@@ -28,6 +29,7 @@ jobs:
           npx remotion still src/index.ts Preview out/still_full.png --frame=45
           npx remotion render src/index.ts Preview out/v1_full.mp4 --codec h264 --concurrency=2
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: gentleman-thief-v1-full
           path: code/out/
