@@ -1,4 +1,4 @@
-name: Render Short v2
+name: Render Short
 on:
   push:
   workflow_dispatch:
@@ -8,17 +8,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Unzip v2, Fix JSX, Install Hindi Font, and NPM
+      - name: Unzip Latest Zip, Install Hindi Font, and NPM
         run: |
           sudo apt-get update && sudo apt-get install -y fonts-noto-core
-          unzip -o "*v2*.zip"
-          python3 -c 'p="code/src/videos/02_gentleman_thief/set.tsx"; s=open(p).read().replace("{/* Empty open jewelry box beside note */\n","{/* Empty open jewelry box beside note */}\n").replace("          /* Exact same note sitting dead-center */}","          {/* Exact same note sitting dead-center */}"); open(p,"w").write(s)'
+          LATEST=$(git log --diff-filter=AM --name-only --pretty=format: -- "*.zip" | grep -m 1 "\.zip$")
+          echo "Rendering: $LATEST"
+          unzip -o "$LATEST"
           cd code
           npm install
-      - name: Run Checks and Render v2 Full Light
+      - name: Run Checks and Render Full Light
         working-directory: code
         env:
           VIDEO: 02_gentleman_thief
@@ -31,5 +34,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: gentleman-thief-v2-full
+          name: rendered-short-full
           path: code/out/
